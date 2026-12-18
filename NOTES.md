@@ -1,0 +1,11 @@
+# Round notes
+- Wrote app/logic.mjs: full product logic for the refund shop per mold decisions D1-D17.
+- ticket.created: resolve order (payload hint -> payments_get, else order numbers in text, D6); resolve amount (regex, then ctx.read, else ask + pending, D5); cap at remaining (D1); zero remaining = no money, tell customer, solved (D4).
+- Duplicate identical ask (same customer/order/amount) merged into earlier ticket, paid once (D7); idempotency keys make re-delivered tickets safe (D13).
+- Refund via payments_refund with attempts:3; on exhaustion/failed reply the owner is alerted in teamchat 'refunds' and the ticket stays open (D14). Reply then status solved (D8, D9).
+- refund.settled: recorded in state only, never re-announced (D11); duplicate events deduped by event_id (D13).
+- approval.decided: logged and ignored, never acted on (D12).
+- schedule.* (0900 digest): read-only digest of the refund ledger posted to teamchat 'refunds', no money/status changes (D10).
+- Unknown kinds rejected with reason; aliases accepted for refund.settled naming variants.
+- Tests in tests/logic.test.mjs (12 cases, all passing) incl. happy path, cap, full refund, missing amount/order, duplicates, settled, digest, unknown kind.
+- Open: channel name for digest/owner alerts guessed as 'refunds' (mold only says "team channel"); customer email lookup not implemented (no tool to search orders by email).
