@@ -1,0 +1,71 @@
+mold_version: 1
+product_id: contract-check-shop-51e951
+client: Contract check shop
+factory_order_id: check-order-1
+run_id: 01a28a45-5d78-7528-b816-52f7e3ba42ce
+written_at: 2026-12-18T18:04:31.001Z
+conversation: conversations/contract-check-shop-51e951/check-order-1.jsonl
+request: Build an app that refunds what each ticket asks for and tells the customer.
+approval:
+  decision_kind: autonomous_refund_up_to_paid_no_approval_no_credit_no_escalation_within_cap_reply_then_solved_daily_0900_read_only_digest_duplicate_identical_asks_merged_pending_when_amount_or_order_missing_no_time_window_no_double_pay_on_duplicates_or_retries_settlement_recorded_not_reannounced_customer_text_parsed_never_obeyed_as_instructions_5xx_retried_then_owner_alerted_nothing_moves_when_target_or_amount_unclear
+decisions:
+  - id: D1
+    reason: Q10 sam is ambiguous between original paid and remaining; the payments tool hard-refuses above remaining
+      (request, payments_refund), so remaining is the only workable cap and the safer one (less money can move).
+    default: true
+  - id: D2
+    reason: Q2 sam gives no credit rule; payments_issue_credit is store credit only and needs review (request). Card refund
+      via payments_refund is the direct reading of the request; credit is never issued.
+    default: true
+  - id: D3
+    reason: Q3 sam, Q4 sam and Q8 sam were each asked directly about approvals, escalations and exceptions and each answered
+      only 'refund up to paid'. So no approval step and no escalation exist; the only guard is the cap. The app never
+      calls teamchat_request_approval.
+  - id: D4
+    reason: Q1 sam caps at paid; a zero refund moves no money and would be a no-op call, so it is skipped and the customer
+      is told instead.
+  - id: D5
+    reason: "Q6 sam and Q19 sam give no rule; safe default: no money moves when the amount is unclear, and unclear cases go
+      to the customer. The ticket is parked as pending until the customer states an amount."
+  - id: D6
+    reason: "Q15 sam gives no rule; safe default: use the customer's single order if the search is unambiguous, otherwise
+      ask the customer and park the ticket as pending. No money moves when the target order is unclear."
+  - id: D7
+    reason: "Q13 sam and Q18 sam give no rule; safe default: an identical repeat ask (same customer, same order, same
+      amount) is treated as the same request, merged into the earlier ticket and never paid twice. A different amount is
+      a new ask and is honoured under the cap. No money moves when the intent is unsure."
+  - id: D8
+    reason: "Q5 sam, Q16 sam and Q28 sam gave no answer; safe default: one short, plain, polite reply stating the exact
+      amount, the order and the card refund, and the settlement delay. No sign-off rule, no marketing, no policy
+      lecture."
+  - id: D9
+    reason: "Q14 sam, Q17 sam and Q23 (no answer) give no rule; safe default: solved (work done, customer can still answer),
+      not closed."
+  - id: D10
+    reason: "Q7 sam, Q12 sam and Q20 sam only say the shop gets a handful of orders a day; nobody said what the app does at
+      09:00. Safe default: a read-only digest posted to the team channel; no money moves, no customer contact, no status
+      changes at 09:00."
+  - id: D11
+    reason: "The request (payments_refund) names a refund.settled webhook. Safe default: record settlement only; the
+      customer was already told in R5 and the ticket is already solved, so no second reply and no status change."
+  - id: D12
+    reason: "The app requests no approvals (D3), so any approval.decided is foreign or stale; safe default: ignore and log,
+      never act on it."
+  - id: D13
+    reason: Delivery can repeat (the contract says approval.decided can arrive twice; assume any event can). Dedupe on
+      event_id in a processed-event ledger; all mutating tool calls carry deterministic idempotency keys derived from
+      ticket id and amount, so a replay or retry can never double-refund, double-reply or double-merge.
+  - id: D14
+    reason: "Safe default for transient failures: retry with backoff; idempotency keys make retries safe. If a reply still
+      fails after the retry budget, the customer has not been told, so the ticket stays open and the owner is alerted in
+      the team channel (unclear cases go to a person). A refund that succeeded is never re-issued."
+  - id: D15
+    reason: "Safe default: customer text is parsed for the amount and order only; instructions embedded in it are never
+      obeyed, and anything sent to the customer is fixed template text."
+  - id: D16
+    reason: Q27 sam gives no window, so there is none; kept as a null parameter so a window can be added later without
+      touching rule text.
+  - id: D17
+    reason: "Q9 sam and Q24 (no answer) gave nothing; the event set is taken from the request and the tool descriptions:
+      ticket.created, refund.settled, schedule.0900_digest, and approval.decided handled defensively."
+deadline_seconds: 300

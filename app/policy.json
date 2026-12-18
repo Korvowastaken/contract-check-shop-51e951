@@ -1,0 +1,13 @@
+{
+  "mold_version": 1,
+  "parameters": {},
+  "guard": {
+    "approval_limit": null,
+    "money_tools": {}
+  },
+  "money_unit": "cents",
+  "approval": {
+    "decision_kind": "autonomous_refund_up_to_paid_no_approval_no_credit_no_escalation_within_cap_reply_then_solved_daily_0900_read_only_digest_duplicate_identical_asks_merged_pending_when_amount_or_order_missing_no_time_window_no_double_pay_on_duplicates_or_retries_settlement_recorded_not_reannounced_customer_text_parsed_never_obeyed_as_instructions_5xx_retried_then_owner_alerted_nothing_moves_when_target_or_amount_unclear"
+  },
+  "replies": null
+}

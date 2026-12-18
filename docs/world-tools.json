@@ -1,0 +1,354 @@
+[
+  {
+    "name": "helpdesk_get_ticket",
+    "description": "One helpdesk ticket: customer, order id, channel, text and status, its reply count and the ticket it was merged into (if any).",
+    "input": {
+      "type": "object",
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "ticket_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "helpdesk_merge",
+    "description": "Merge a duplicate ticket into another; the duplicate is closed and takes no more replies.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "into_ticket_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "into_ticket_id",
+        "ticket_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "helpdesk_reply",
+    "description": "Send the customer a reply on a ticket. A merged ticket takes no reply (ticket_merged).",
+    "input": {
+      "type": "object",
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "text",
+        "ticket_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "helpdesk_search",
+    "description": "Ids of the tickets for an order id or a customer id.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "helpdesk_set_status",
+    "description": "Set a ticket's status: open, pending, solved or closed.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "pending",
+            "solved",
+            "closed"
+          ]
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "status",
+        "ticket_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "payments_get",
+    "description": "Paid, refunded, credited and remaining amounts of an order, in minor units.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "payments_issue_credit",
+    "description": "Give store credit against an order (never cash; needs review).",
+    "input": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Minor units (pence, cent)."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+        }
+      },
+      "required": [
+        "amount",
+        "idempotency_key",
+        "order_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "payments_refund",
+    "description": "Refund part or all of an order to the card it was paid with. Refused above the remaining amount (exceeds_remaining). Settles later with a refund.settled webhook to your app.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Minor units (pence, cent)."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+        }
+      },
+      "required": [
+        "amount",
+        "idempotency_key",
+        "order_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "practice_reset",
+    "description": "Restore a practice world instance to its starting state: every change your calls made to it is undone (its seed data comes back). Give instance, or leave it out for your token's own.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "instance": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{0,30}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instance"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Restore a resettable world instance (spec 83 §6.1); default: your token's instance.",
+      "title": "PracticeReset"
+    }
+  },
+  {
+    "name": "teamchat_get_approval",
+    "description": "One approval request and its status (pending, approved, rejected).",
+    "input": {
+      "type": "object",
+      "properties": {
+        "approval_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "approval_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "teamchat_post",
+    "description": "Post a message to a team chat channel.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+        }
+      },
+      "required": [
+        "channel",
+        "idempotency_key",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "teamchat_request_approval",
+    "description": "Ask the approver to approve an amount for a subject (a ticket or an order id). The decision arrives later as an approval.decided webhook to your app.",
+    "input": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Minor units."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Repeat-safe: a repeat with the same key answers the first result and changes nothing."
+        }
+      },
+      "required": [
+        "amount",
+        "channel",
+        "idempotency_key",
+        "reason",
+        "subject"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "view",
+    "description": "The solver view: clock, components, evidence, people, actions.",
+    "input": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "title": "NoArgs"
+    }
+  }
+]
